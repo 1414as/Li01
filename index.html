@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>چک‌لیست سرویس روزانه دستگاه - پویا نوین قطعه جی</title>
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+        html,body{width:100%;overflow-x:hidden}
+        body{font-family:'Vazirmatn','Tahoma',sans-serif;background:#fff;padding:8px;min-height:100vh;font-size:14px;line-height:1.6}
+        .container{width:100%;max-width:100%;margin:0 auto;background:#fff;border-radius:12px;box-shadow:0 4px 20px rgba(135,206,235,.3);overflow:hidden;border:2px solid #87CEEB}
+        .header{background:linear-gradient(135deg,#87CEEB 0%,#5DADE2 100%);color:#fff;padding:15px 12px;text-align:center}
+        .header h1{font-size:18px;margin-bottom:6px;font-weight:bold}
+        .header-company{font-size:12px;font-weight:bold;opacity:.95;margin-bottom:10px}
+        .header-info{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;font-size:13px}
+        .info-item{background:rgba(255,255,255,.3);padding:8px;border-radius:6px}
+        .info-item strong{font-size:12px}
+        .info-item label{display:block;font-size:11px;margin-bottom:4px;opacity:.95}
+        .info-item input{width:100%;padding:6px 8px;border:1px solid rgba(255,255,255,.5);border-radius:6px;background:rgba(255,255,255,.95);font-family:inherit;font-size:13px;text-align:center;color:#333}
+        .tabs{display:flex;background:#f0f9ff;border-bottom:2px solid #87CEEB;width:100%}
+        .tab-btn{flex:1;padding:12px 4px;background:0 0;border:none;font-family:inherit;font-size:12px;font-weight:bold;color:#5DADE2;cursor:pointer;transition:all .3s;border-bottom:3px solid transparent}
+        .tab-btn.active{background:#fff;color:#2c5282;border-bottom:3px solid #5DADE2}
+        .tab-btn:hover{background:rgba(135,206,235,.2)}
+        .tab-content{display:none;width:100%;overflow-x:hidden}
+        .tab-content.active{display:block}
+        .progress-bar{background:#f0f9ff;padding:12px 8px;display:flex;justify-content:space-between;border-bottom:2px solid #87CEEB;width:100%}
+        .progress-step{width:32px;height:32px;border-radius:50%;background:#ddd;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:13px;transition:all .3s;flex-shrink:0}
+        .progress-step.active{background:#5DADE2;color:#fff;transform:scale(1.1)}
+        .progress-step.completed{background:#28a745;color:#fff}
+        .form-section{padding:12px;width:100%}
+        .step-content{display:none;width:100%}
+        .step-content.active{display:block;animation:fadeIn .4s ease}
+        @keyframes fadeIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+        .service-item{background:#f0f9ff;border:2px solid #87CEEB;border-radius:10px;padding:15px;margin-bottom:12px;width:100%}
+        .service-header{display:flex;align-items:center;margin-bottom:15px;padding-bottom:12px;border-bottom:2px solid #5DADE2}
+        .service-number{background:linear-gradient(135deg,#87CEEB 0%,#5DADE2 100%);color:#fff;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:16px;margin-left:12px;flex-shrink:0;box-shadow:0 4px 10px rgba(93,173,226,.3)}
+        .service-description{flex:1;font-size:15px;font-weight:600;color:#333;line-height:1.5}
+        .service-fields{display:grid;grid-template-columns:1fr;gap:12px;margin-top:12px}
+        .field-group{display:flex;flex-direction:column;width:100%}
+        .field-group label{font-size:13px;color:#555;margin-bottom:6px;font-weight:600}
+        .field-group select,.field-group textarea{padding:12px;border:2px solid #87CEEB;border-radius:8px;font-size:14px;font-family:inherit;background:#fff;width:100%}
+        .field-group select{background-image:url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235DADE2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");background-repeat:no-repeat;background-position:left 10px center;background-size:18px;padding-left:35px;cursor:pointer;appearance:none;-webkit-appearance:none}
+        .field-group select:focus,.field-group textarea:focus{outline:none;border-color:#5DADE2;box-shadow:0 0 0 3px rgba(93,173,226,.15)}
+        .status-group{display:flex;gap:8px;margin-top:5px;width:100%}
+        .status-option{flex:1}
+        .status-option input[type=radio]{display:none}
+        .status-option label{display:block;padding:12px 8px;text-align:center;border:2px solid #87CEEB;border-radius:8px;cursor:pointer;transition:all .3s;font-size:14px;font-weight:500}
+        .status-option.approve input[type=radio]:checked+label{background:#28a745;border-color:#28a745;color:#fff}
+        .status-option.reject input[type=radio]:checked+label{background:#dc3545;border-color:#dc3545;color:#fff}
+        .status-group.required-error .status-option label{border-color:#dc3545;animation:shake .4s}
+        @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+        .notes-field textarea{width:100%;min-height:70px;resize:vertical}
+        .navigation-buttons{display:flex;gap:8px;margin-top:20px;padding-top:15px;border-top:2px solid #87CEEB;width:100%}
+        .nav-btn{flex:1;padding:14px;border:none;border-radius:10px;font-size:15px;font-weight:bold;cursor:pointer;font-family:inherit;min-height:48px}
+        .nav-btn.prev{background:#5DADE2;color:#fff}
+        .nav-btn.next{background:linear-gradient(135deg,#87CEEB 0%,#5DADE2 100%);color:#fff}
+        .signature-section{background:#f0f9ff;padding:15px;width:100%}
+        .signature-title{font-size:17px;font-weight:bold;color:#333;margin-bottom:15px;text-align:center}
+        .signature-grid{display:grid;grid-template-columns:1fr;gap:12px;width:100%}
+        .signature-box{background:#fff;padding:15px;border-radius:10px;border:2px solid #87CEEB;width:100%}
+        .signature-box h3{font-size:14px;color:#5DADE2;margin-bottom:12px;text-align:center;font-weight:bold}
+        .signature-field{margin-bottom:10px;width:100%}
+        .signature-field label{display:block;font-size:12px;color:#666;margin-bottom:4px;font-weight:500}
+        .signature-field input{width:100%;padding:10px;border:2px solid #87CEEB;border-radius:6px;font-size:14px;font-family:inherit}
+        .share-section{padding:25px 15px;background:#f0f9ff;text-align:center;width:100%}
+        .share-btn{width:100%;padding:16px;background:linear-gradient(135deg,#28a745 0%,#20c997 100%);color:#fff;border:none;border-radius:12px;font-size:16px;font-weight:bold;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 4px 15px rgba(40,167,69,.3);margin-bottom:12px;min-height:52px}
+        .complete-message{background:#d4edda;border:2px solid #28a745;color:#155724;padding:18px;border-radius:10px;margin-bottom:15px;text-align:center;font-size:15px;font-weight:bold}
+        .auto-save-indicator{position:fixed;top:10px;left:10px;background:#28a745;color:#fff;padding:8px 15px;border-radius:20px;font-size:12px;font-weight:bold;opacity:0;transition:opacity .3s;z-index:1000;box-shadow:0 2px 10px rgba(40,167,69,.3)}
+        .auto-save-indicator.show{opacity:1}
+        .history-section{padding:15px;width:100%}
+        .history-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;padding-bottom:12px;border-bottom:2px solid #87CEEB;flex-wrap:wrap;gap:8px}
+        .history-header h2{color:#2c5282;font-size:16px}
+        .clear-history-btn{background:#dc3545;color:#fff;border:none;padding:8px 12px;border-radius:8px;font-family:inherit;font-size:12px;font-weight:bold;cursor:pointer}
+        .history-list{display:flex;flex-direction:column;gap:10px;width:100%}
+        .history-item{background:#f0f9ff;border:2px solid #87CEEB;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:10px;width:100%}
+        .history-item-info{flex:1}
+        .history-item-date{font-size:14px;font-weight:bold;color:#2c5282;margin-bottom:4px}
+        .history-item-details{font-size:12px;color:#666}
+        .history-item-actions{display:flex;gap:8px;width:100%;flex-wrap:wrap}
+        .history-btn{flex:1;min-width:80px;padding:10px;border:none;border-radius:6px;font-family:inherit;font-size:12px;font-weight:bold;cursor:pointer;min-height:42px}
+        .history-btn.download{background:#28a745;color:#fff}
+        .history-btn.delete{background:#dc3545;color:#fff}
+        .empty-history{text-align:center;padding:30px 15px;color:#666;font-size:14px}
+        .reports-section{padding:15px;width:100%}
+        .reports-header{text-align:center;margin-bottom:15px;padding-bottom:12px;border-bottom:2px solid #87CEEB}
+        .reports-header h2{color:#2c5282;font-size:16px;margin-bottom:6px}
+        .reports-header p{color:#666;font-size:12px}
+        .stats-summary{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:15px;width:100%}
+        .stat-card{background:#f0f9ff;border:2px solid #87CEEB;border-radius:10px;padding:12px 8px;text-align:center}
+        .stat-card .stat-number{font-size:22px;font-weight:bold;color:#2c5282;margin-bottom:4px}
+        .stat-card .stat-label{font-size:11px;color:#666}
+        .chart-container{background:#fff;border:2px solid #87CEEB;border-radius:10px;padding:12px;margin-bottom:12px;width:100%}
+        .chart-title{text-align:center;font-size:14px;font-weight:bold;color:#2c5282;margin-bottom:12px}
+        .chart-wrapper{position:relative;height:220px;width:100%}
+        .no-data-message{text-align:center;padding:30px 15px;color:#666;font-size:14px}
+        .persian-date-input{width:100%}
+        .persian-date-input input{width:100%;padding:8px;border:1px solid rgba(255,255,255,.5);border-radius:6px;background:rgba(255,255,255,.95);font-family:inherit;font-size:13px;text-align:center;cursor:pointer;color:#333}
+        .datepicker-overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);z-index:1999}
+        .datepicker-overlay.show{display:block}
+        .datepicker-popup{display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;border:2px solid #87CEEB;border-radius:12px;padding:15px;box-shadow:0 10px 40px rgba(0,0,0,.3);z-index:2000;max-width:300px;width:90%}
+        .datepicker-popup.show{display:block}
+        .datepicker-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding-bottom:8px;border-bottom:2px solid #87CEEB}
+        .datepicker-header h3{color:#2c5282;font-size:15px}
+        .datepicker-nav{display:flex;gap:8px}
+        .datepicker-nav button{background:#5DADE2;color:#fff;border:none;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:14px}
+        .datepicker-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:12px}
+        .datepicker-day-header{text-align:center;font-size:10px;font-weight:bold;color:#666;padding:4px 2px}
+        .datepicker-day{text-align:center;padding:8px 4px;border-radius:6px;cursor:pointer;font-size:13px;transition:all .2s;min-height:36px;display:flex;align-items:center;justify-content:center}
+        .datepicker-day:hover{background:#f0f9ff}
+        .datepicker-day.selected{background:#5DADE2;color:#fff}
+        .datepicker-day.other-month{color:#ccc}
+        .datepicker-footer{display:flex;gap:8px}
+        .datepicker-footer button{flex:1;padding:10px;border:none;border-radius:8px;font-family:inherit;font-size:13px;font-weight:bold;cursor:pointer;min-height:40px}
+        .datepicker-footer .cancel-btn{background:#6c757d;color:#fff}
+        .datepicker-footer .today-btn{background:#28a745;color:#fff}
+        #officialReport{position:absolute;left:-99999px;top:0;width:794px;height:559px;background:#fff;font-family:'Vazirmatn','Tahoma',sans-serif;direction:rtl;color:#000;overflow:hidden}
+        .report-page{width:794px;height:559px;padding:20px 25px;display:flex;flex-direction:column;border:1.5px solid #000;background:#fff}
+        .report-header-row{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #000;padding-bottom:10px;margin-bottom:10px;min-height:75px}
+        .report-header-right{width:180px;text-align:right}
+        .report-company-fa{font-size:14pt;font-weight:bold;color:#000;margin-bottom:4px}
+        .report-company-en{font-size:9pt;color:#333}
+        .report-header-center{text-align:center;flex:1}
+        .report-form-title{font-size:14pt;font-weight:bold;color:#000;margin-bottom:5px;border:1.5px solid #000;padding:6px 12px;display:inline-block;background:#f5f5f5}
+        .report-form-subtitle{font-size:9pt;color:#333}
+        .report-header-left{width:180px;text-align:left;font-size:10pt}
+        .report-doc-row{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px dashed #666}
+        .report-doc-row:last-child{border-bottom:none}
+        .report-doc-label{font-weight:bold;color:#000}
+        .report-doc-value{color:#000}
+        .report-device-row{display:flex;justify-content:space-between;background:#f0f0f0;border:1px solid #000;padding:6px 10px;margin-bottom:10px;font-size:10pt}
+        .report-device-item{display:flex;gap:5px}
+        .report-device-label{font-weight:bold;color:#000}
+        .report-device-value{color:#000}
+        .report-main-table{width:100%;border-collapse:collapse;flex:1;font-size:10pt}
+        .report-main-table thead th{background:#5DADE2;color:#fff;padding:8px 5px;border:1px solid #000;font-weight:bold;text-align:center;font-size:10pt}
+        .report-main-table tbody td{padding:7px 5px;border:1px solid #000;text-align:center;vertical-align:middle;font-size:10pt}
+        .report-main-table tbody tr:nth-child(even){background:#f8f9fa}
+        .report-main-table tbody tr:nth-child(odd){background:#fff}
+        .col-row-num{width:35px;font-weight:bold;background:#edf2f7!important}
+        .col-desc{text-align:right!important;padding-right:8px!important;font-weight:500}
+        .col-time{width:90px;font-weight:600}
+        .col-status{width:100px}
+        .col-notes{text-align:right!important;padding-right:8px!important;font-size:9pt}
+        .status-box{display:inline-block;padding:3px 10px;border-radius:5px;font-size:9pt;font-weight:bold;color:#fff}
+        .status-box.ok{background:#28a745}
+        .status-box.no{background:#dc3545}
+        .status-box.empty{background:#999}
+        .report-signatures-row{display:flex;gap:10px;margin-top:10px;padding-top:10px;border-top:1.5px solid #000}
+        .report-sig-box{flex:1;border:1.5px solid #000;padding:6px 8px;background:#fafafa}
+        .report-sig-header{background:#5DADE2;color:#fff;padding:4px;text-align:center;font-weight:bold;font-size:10pt;margin-bottom:6px;border-radius:3px}
+        .report-sig-line{display:flex;justify-content:space-between;padding:3px 0;font-size:9pt;border-bottom:1px dotted #666}
+        .report-sig-line:last-child{border-bottom:none}
+        .sig-label{font-weight:bold;color:#000}
+        .sig-value{color:#000}
+        .sig-space{height:25px;border-bottom:1px solid #000;margin-top:3px}
+        .report-footer-text{text-align:center;font-size:8pt;color:#333;margin-top:5px;padding-top:4px;border-top:1px solid #000}
+        @media(min-width:481px){.service-fields{grid-template-columns:1fr 1fr}.signature-grid{grid-template-columns:1fr 1fr}.header-info{grid-template-columns:1fr 1fr}.stats-summary{grid-template-columns:1fr 1fr 1fr}}
+        @media(min-width:768px){.container{max-width:600px}body{padding:15px}}
+    </style>
+</head>
+<body>
+<div class="auto-save-indicator" id="autoSaveIndicator">✓ ذخیره شد</div>
+<div class="container">
+    <div class="header">
+        <h1>چک‌لیست سرویس روزانه دستگاه</h1>
+        <div class="header-company">پویا نوین قطعه جی - Poya Novin Gheteh Jey</div>
+        <div class="header-info">
+            <div class="info-item"><strong>کد مدرک:</strong> PM-CL-01/00</div>
+            <div class="info-item"><label>تاریخ:</label><div class="persian-date-input"><input type="text" id="docDate" class="persian-date" placeholder="1405/04/17" readonly onclick="openDatepicker(this)"></div></div>
+            <div class="info-item"><strong>نام دستگاه:</strong> لیفتراک</div>
+            <div class="info-item"><strong>کد دستگاه:</strong> LI01</div>
+        </div>
+    </div>
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('form',this)">📝 فرم</button>
+        <button class="tab-btn" onclick="switchTab('history',this)">📋 سوابق</button>
+        <button class="tab-btn" onclick="switchTab('reports',this)">📊 گزارش</button>
+    </div>
+    <div class="tab-content active" id="tab-form">
+        <div class="progress-bar">
+            <div class="progress-step active" data-step="1">1</div>
+            <div class="progress-step" data-step="2">2</div>
+            <div class="progress-step" data-step="3">3</div>
+            <div class="progress-step" data-step="4">4</div>
+            <div class="progress-step" data-step="5">5</div>
+            <div class="progress-step" data-step="6">6</div>
+            <div class="progress-step" data-step="7">7</div>
+        </div>
+        <form id="serviceForm" class="form-section">
+            <div class="step-content active" data-step="1">
+                <div class="service-item">
+                    <div class="service-header"><div class="service-number">1</div><div class="service-description">نظافت ظاهری دستگاه</div></div>
+                    <div class="service-fields">
+                        <div class="field-group"><label>زمان بررسی:</label><select name="time_1" class="auto-save-field"><option value="">-- انتخاب کنید --</option><option value="قبل استارت">قبل استارت</option><option value="حین حرکت">حین حرکت</option><option value="بعد استارت">بعد استارت</option></select></div>
+                        <div class="field-group"><label>وضعیت: <span style="color:#dc3545">*</span></label><div class="status-group" id="sg1"><div class="status-option approve"><input type="radio" id="s1a" name="status_1" value="تایید" class="auto-save-field"><label for="s1a">✓ تایید</label></div><div class="status-option reject"><input type="radio" id="s1r" name="status_1" value="عدم تایید" class="auto-save-field"><label for="s1r">✗ عدم تایید</label></div></div></div>
+                        <div class="field-group notes-field"><label>توضیحات:</label><textarea name="notes_1" class="auto-save-field" placeholder="توضیحات اضافی..."></textarea></div>
+                    </div>
+                </div>
+                <div class="navigation-buttons"><button type="button" class="nav-btn next" onclick="nextStep(1)">ثبت و بعدی ←</button></div>
+            </div>
+            <div class="step-content" data-step="2">
+                <div class="service-item">
+                    <div class="service-header"><div class="service-number">2</div><div class="service-description">بررسی سطح آب رادیاتور (در صورت نیاز شارژ کردن آن)</div></div>
+                    <div class="service-fields">
+                        <div class="field-group"><label>زمان بررسی:</label><select name="time_2" class="auto-save-field"><option value="">-- انتخاب کنید --</option><option value="قبل استارت">قبل استارت</option><option value="حین حرکت">حین حرکت</option><option value="بعد استارت">بعد استارت</option></select></div>
+                        <div class="field-group"><label>وضعیت: <span style="color:#dc3545">*</span></label><div class="status-group" id="sg2"><div class="status-option approve"><input type="radio" id="s2a" name="status_2" value="تایید" class="auto-save-field"><label for="s2a">✓ تایید</label></div><div class="status-option reject"><input type="radio" id="s2r" name="status_2" value="عدم تایید" class="auto-save-field"><label for="s2r">✗ عدم تایید</label></div></div></div>
+                        <div class="field-group notes-field"><label>توضیحات:</label><textarea name="notes_2" class="auto-save-field" placeholder="توضیحات اضافی..."></textarea></div>
+                    </div>
+                </div>
+                <div class="navigation-buttons"><button type="button" class="nav-btn prev" onclick="prevStep(2)">→ قبلی</button><button type="button" class="nav-btn next" onclick="nextStep(2)">ثبت و بعدی ←</button></div>
+            </div>
+            <div class="step-content" data-step="3">
+                <div class="service-item">
+                    <div class="service-header"><div class="service-number">3</div><div class="service-description">بررسی سطح روغن (استفاده از گیج)</div></div>
+                    <div class="service-fields">
+                        <div class="field-group"><label>زمان بررسی:</label><select name="time_3" class="auto-save-field"><option value="">-- انتخاب کنید --</option><option value="قبل استارت">قبل استارت</option><option value="حین حرکت">حین حرکت</option><option value="بعد استارت">بعد استارت</option></select></div>
+                        <div class="field-group"><label>وضعیت: <span style="color:#dc3545">*</span></label><div class="status-group" id="sg3"><div class="status-option approve"><input type="radio" id="s3a" name="status_3" value="تایید" class="auto-save-field"><label for="s3a">✓ تایید</label></div><div class="status-option reject"><input type="radio" id="s3r" name="status_3" value="عدم تایید" class="auto-save-field"><label for="s3r">✗ عدم تایید</label></div></div></div>
+                        <div class="field-group notes-field"><label>توضیحات:</label><textarea name="notes_3" class="auto-save-field" placeholder="توضیحات اضافی..."></textarea></div>
+                    </div>
+                </div>
+                <div class="navigation-buttons"><button type="button" class="nav-btn prev" onclick="prevStep(3)">→ قبلی</button><button type="button" class="nav-btn next" onclick="nextStep(3)">ثبت و بعدی ←</button></div>
+            </div>
+            <div class="step-content" data-step="4">
+                <div class="service-item">
+                    <div class="service-header"><div class="service-number">4</div><div class="service-description">وضعیت ظاهری لاستیک‌ها</div></div>
+                    <div class="service-fields">
+                        <div class="field-group"><label>زمان بررسی:</label><select name="time_4" class="auto-save-field"><option value="">-- انتخاب کنید --</option><option value="قبل استارت">قبل استارت</option><option value="حین حرکت">حین حرکت</option><option value="بعد استارت">بعد استارت</option></select></div>
+                        <div class="field-group"><label>وضعیت: <span style="color:#dc3545">*</span></label><div class="status-group" id="sg4"><div class="status-option approve"><input type="radio" id="s4a" name="status_4" value="تایید" class="auto-save-field"><label for="s4a">✓ تایید</label></div><div class="status-option reject"><input type="radio" id="s4r" name="status_4" value="عدم تایید" class="auto-save-field"><label for="s4r">✗ عدم تایید</label></div></div></div>
+                        <div class="field-group notes-field"><label>توضیحات:</label><textarea name="notes_4" class="auto-save-field" placeholder="توضیحات اضافی..."></textarea></div>
+                    </div>
+                </div>
+                <div class="navigation-buttons"><button type="button" class="nav-btn prev" onclick="prevStep(4)">→ قبلی</button><button type="button" class="nav-btn next" onclick="nextStep(4)">ثبت و بعدی ←</button></div>
+            </div>
+            <div class="step-content" data-step="5">
+                <div class="service-item">
+                    <div class="service-header"><div class="service-number">5</div><div class="service-description">بررسی سیستم ترمز و عملکرد آن</div></div>
+                    <div class="service-fields">
+                        <div class="field-group"><label>زمان بررسی:</label><select name="time_5" class="auto-save-field"><option value="">-- انتخاب کنید --</option><option value="قبل استارت">قبل استارت</option><option value="حین حرکت">حین حرکت</option><option value="بعد استارت">بعد استارت</option></select></div>
+                        <div class="field-group"><label>وضعیت: <span style="color:#dc3545">*</span></label><div class="status-group" id="sg5"><div class="status-option approve"><input type="radio" id="s5a" name="status_5" value="تایید" class="auto-save-field"><label for="s5a">✓ تایید</label></div><div class="status-option reject"><input type="radio" id="s5r" name="status_5" value="عدم تایید" class="auto-save-field"><label for="s5r">✗ عدم تایید</label></div></div></div>
+                        <div class="field-group notes-field"><label>توضیحات:</label><textarea name="notes_5" class="auto-save-field" placeholder="توضیحات اضافی..."></textarea></div>
+                    </div>
+                </div>
+                <div class="navigation-buttons"><button type="button" class="nav-btn prev" onclick="prevStep(5)">→ قبلی</button><button type="button" class="nav-btn next" onclick="nextStep(5)">ثبت و بعدی ←</button></div>
+            </div>
+            <div class="step-content" data-step="6">
+                <div class="service-item">
+                    <div class="service-header"><div class="service-number">6</div><div class="service-description">بررسی چراغ‌ها و آژیر هشداردهنده</div></div>
+                    <div class="service-fields">
+                        <div class="field-group"><label>زمان بررسی:</label><select name="time_6" class="auto-save-field"><option value="">-- انتخاب کنید --</option><option value="قبل استارت">قبل استارت</option><option value="حین حرکت">حین حرکت</option><option value="بعد استارت">بعد استارت</option></select></div>
+                        <div class="field-group"><label>وضعیت: <span style="color:#dc3545">*</span></label><div class="status-group" id="sg6"><div class="status-option approve"><input type="radio" id="s6a" name="status_6" value="تایید" class="auto-save-field"><label for="s6a">✓ تایید</label></div><div class="status-option reject"><input type="radio" id="s6r" name="status_6" value="عدم تایید" class="auto-save-field"><label for="s6r"> عدم تایید</label></div></div></div>
+                        <div class="field-group notes-field"><label>توضیحات:</label><textarea name="notes_6" class="auto-save-field" placeholder="توضیحات اضافی..."></textarea></div>
+                    </div>
+                </div>
+                <div class="navigation-buttons"><button type="button" class="nav-btn prev" onclick="prevStep(6)">→ قبلی</button><button type="button" class="nav-btn next" onclick="nextStep(6)">ثبت و بعدی ←</button></div>
+            </div>
+            <div class="step-content" data-step="7">
+                <div class="service-item">
+                    <div class="service-header"><div class="service-number">7</div><div class="service-description">بررسی سالم بودن شیلنگ‌های هیدرولیک و عدم نشتی روغن و آب</div></div>
+                    <div class="service-fields">
+                        <div class="field-group"><label>زمان بررسی:</label><select name="time_7" class="auto-save-field"><option value="">-- انتخاب کنید --</option><option value="قبل استارت">قبل استارت</option><option value="حین حرکت">حین حرکت</option><option value="بعد استارت">بعد استارت</option></select></div>
+                        <div class="field-group"><label>وضعیت: <span style="color:#dc3545">*</span></label><div class="status-group" id="sg7"><div class="status-option approve"><input type="radio" id="s7a" name="status_7" value="تایید" class="auto-save-field"><label for="s7a">✓ تایید</label></div><div class="status-option reject"><input type="radio" id="s7r" name="status_7" value="عدم تایید" class="auto-save-field"><label for="s7r">✗ عدم تایید</label></div></div></div>
+                        <div class="field-group notes-field"><label>توضیحات:</label><textarea name="notes_7" class="auto-save-field" placeholder="توضیحات اضافی..."></textarea></div>
+                    </div>
+                </div>
+                <div class="navigation-buttons"><button type="button" class="nav-btn prev" onclick="prevStep(7)">→ قبلی</button><button type="button" class="nav-btn next" onclick="showSignatureSection()">ثبت و ادامه ←</button></div>
+            </div>
+            <div class="step-content" data-step="8">
+                <div class="signature-section">
+                    <div class="signature-title">امضا و تایید نهایی</div>
+                    <div class="signature-grid">
+                        <div class="signature-box"><h3>مسئول لیفتراک</h3><div class="signature-field"><label>نام:</label><input type="text" name="operator_name" class="auto-save-field" required></div></div>
+                        <div class="signature-box"><h3>مسئول واحد نت</h3><div class="signature-field"><label>نام:</label><input type="text" name="maintenance_name" class="auto-save-field" required></div></div>
+                    </div>
+                </div>
+                <div class="navigation-buttons"><button type="button" class="nav-btn prev" onclick="prevStep(8)">→ قبلی</button><button type="button" class="nav-btn next" onclick="completeForm()">تکمیل و ثبت ←</button></div>
+            </div>
+            <div class="step-content" data-step="9">
+                <div class="share-section">
+                    <div class="complete-message">✓ چک‌لیست با موفقیت ثبت شد!</div>
+                    <button type="button" class="share-btn" onclick="generateAndShareReport()">📥 دریافت گزارش رسمی (A5 Landscape)</button>
+                    <button type="button" class="nav-btn" style="background:#5DADE2;color:#fff" onclick="startNewChecklist()">🔄 شروع چک‌لیست جدید</button>
+                </div>
+            </div>
+        </form>
+    </div>
+    <div class="tab-content" id="tab-history">
+        <div class="history-section">
+            <div class="history-header"><h2>📋 سوابق چک‌لیست‌ها</h2><button class="clear-history-btn" onclick="clearAllHistory()">🗑 پاک کردن همه</button></div>
+            <div id="historyList" class="history-list"><div class="empty-history">هنوز هیچ چک‌لیستی ثبت نشده است</div></div>
+        </div>
+    </div>
+    <div class="tab-content" id="tab-reports">
+        <div class="reports-section">
+            <div class="reports-header"><h2>📊 گزارش تحلیلی</h2><p>آمار کلی از تمام چک‌لیست‌های ثبت شده</p></div>
+            <div id="reportsContent"><div class="no-data-message">هنوز داده‌ای برای نمایش وجود ندارد</div></div>
+        </div>
+    </div>
+</div>
+<div class="datepicker-overlay" id="datepickerOverlay" onclick="closeDatepicker()"></div>
+<div class="datepicker-popup" id="datepickerPopup">
+    <div class="datepicker-header"><h3 id="datepickerTitle">انتخاب تاریخ</h3><div class="datepicker-nav"><button onclick="changeMonth(-1)">‹</button><button onclick="changeMonth(1)">›</button></div></div>
+    <div class="datepicker-grid" id="datepickerGrid"></div>
+    <div class="datepicker-footer"><button class="cancel-btn" onclick="closeDatepicker()">انصراف</button><button class="today-btn" onclick="selectToday()">امروز</button></div>
+</div>
+<div id="officialReport"><div class="report-page">
+    <div class="report-header-row">
+        <div class="report-header-right"><div class="report-company-fa">پویا نوین قطعه جی</div><div class="report-company-en">Poya Novin Gheteh Jey</div></div>
+        <div class="report-header-center"><div class="report-form-title">چک‌لیست سرویس روزانه دستگاه</div><div class="report-form-subtitle">Daily Equipment Service Checklist</div></div>
+        <div class="report-header-left">
+            <div class="report-doc-row"><span class="report-doc-label">کد مدرک:</span><span class="report-doc-value">PM-CL-01/00</span></div>
+            <div class="report-doc-row"><span class="report-doc-label">تاریخ:</span><span class="report-doc-value" id="rDocDate">-</span></div>
+            <div class="report-doc-row"><span class="report-doc-label">شماره:</span><span class="report-doc-value" id="rDocNumber">-</span></div>
+        </div>
+    </div>
+    <div class="report-device-row">
+        <div class="report-device-item"><span class="report-device-label">نام دستگاه:</span><span class="report-device-value">لیفتراک</span></div>
+        <div class="report-device-item"><span class="report-device-label">کد دستگاه:</span><span class="report-device-value">LI01</span></div>
+        <div class="report-device-item"><span class="report-device-label">نوع سرویس:</span><span class="report-device-value">روزانه</span></div>
+        <div class="report-device-item"><span class="report-device-label">تاریخ اجرا:</span><span class="report-device-value" id="rExecDate">-</span></div>
+    </div>
+    <table class="report-main-table"><thead><tr><th style="width:35px">ردیف</th><th>شرح سرویس روزانه</th><th style="width:90px">زمان بررسی</th><th style="width:100px">وضعیت</th><th style="width:130px">توضیحات</th></tr></thead><tbody id="reportTableBody"></tbody></table>
+    <div class="report-signatures-row">
+        <div class="report-sig-box"><div class="report-sig-header">مسئول لیفتراک</div><div class="report-sig-line"><span class="sig-label">نام:</span><span class="sig-value" id="rOpName">-</span></div><div class="report-sig-line"><span class="sig-label">امضا:</span><span class="sig-value"></span></div><div class="sig-space"></div></div>
+        <div class="report-sig-box"><div class="report-sig-header">مسئول واحد نت</div><div class="report-sig-line"><span class="sig-label">نام:</span><span class="sig-value" id="rMtName">-</span></div><div class="report-sig-line"><span class="sig-label">امضا:</span><span class="sig-value"></span></div><div class="sig-space"></div></div>
+    </div>
+    <div class="report-footer-text">این گزارش به صورت الکترونیکی تولید شده و دارای اعتبار رسمی می‌باشد | Poya Novin Gheteh Jey © 2026</div>
+</div></div>
+<script>
+const SD={1:'نظافت ظاهری دستگاه',2:'بررسی سطح آب رادیاتور (در صورت نیاز شارژ کردن آن)',3:'بررسی سطح روغن (استفاده از گیج)',4:'وضعیت ظاهری لاستیک‌ها',5:'بررسی سیستم ترمز و عملکرد آن',6:'بررسی چراغ‌ها و آژیر هشداردهنده',7:'بررسی سالم بودن شیلنگ‌های هیدرولیک و عدم نشتی روغن و آب'};
+const PM=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+const PD=['ش','ی','د','س','چ','پ','ج'];
+let CS=1,ST,CDT=null,dY=1405,dM=4,dD=17;
+
+function openDatepicker(inp){
+    CDT=inp;const v=inp.value;
+    if(v&&v.includes('/')){const p=v.split('/');dY=parseInt(p[0]);dM=parseInt(p[1]);dD=parseInt(p[2])}else{dY=1405;dM=4;dD=17}
+    renderDatepicker();document.getElementById('datepickerPopup').classList.add('show');document.getElementById('datepickerOverlay').classList.add('show');
+}
+function closeDatepicker(){document.getElementById('datepickerPopup').classList.remove('show');document.getElementById('datepickerOverlay').classList.remove('show');CDT=null}
+function changeMonth(d){dM+=d;if(dM>12){dM=1;dY++}if(dM<1){dM=12;dY--}renderDatepicker()}
+function selectToday(){selectDate(1405,4,17)}
+function selectDate(y,m,d){const f=`${y}/${String(m).padStart(2,'0')}/${String(d).padStart(2,'0')}`;if(CDT){CDT.value=f;CDT.dispatchEvent(new Event('change'))}closeDatepicker()}
+function renderDatepicker(){
+    const g=document.getElementById('datepickerGrid'),t=document.getElementById('datepickerTitle');
+    t.textContent=`${PM[dM-1]} ${dY}`;let h='';
+    PD.forEach(d=>{h+=`<div class="datepicker-day-header">${d}</div>`});
+    const sd=6,dm=dM<=6?31:30;
+    for(let i=0;i<sd;i++)h+=`<div class="datepicker-day other-month"></div>`;
+    for(let d=1;d<=dm;d++){const sl=d===dD?'selected':'';h+=`<div class="datepicker-day ${sl}" onclick="selectDate(${dY},${dM},${d})">${d}</div>`}
+    g.innerHTML=h;
+}
+
+function switchTab(n,b){
+    document.querySelectorAll('.tab-btn').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(x=>x.classList.remove('active'));
+    if(b)b.classList.add('active');else document.querySelector(`.tab-btn[onclick*="${n}"]`).classList.add('active');
+    document.getElementById('tab-'+n).classList.add('active');
+    if(n==='history')renderHistory();else if(n==='reports')renderReports();
+}
+
+function autoSave(){
+    clearTimeout(ST);ST=setTimeout(()=>{
+        localStorage.setItem('checklist_draft',JSON.stringify(collectFormData()));
+        const i=document.getElementById('autoSaveIndicator');i.classList.add('show');setTimeout(()=>i.classList.remove('show'),1500);
+    },500);
+}
+
+function collectFormData(){
+    const d={docDate:document.getElementById('docDate').value,items:{},operator:{name:document.querySelector('input[name="operator_name"]').value},maintenance:{name:document.querySelector('input[name="maintenance_name"]').value},currentStep:CS};
+    for(let i=1;i<=7;i++){const t=document.querySelector(`select[name="time_${i}"]`),s=document.querySelector(`input[name="status_${i}"]:checked`),n=document.querySelector(`textarea[name="notes_${i}"]`);d.items[i]={time:t?t.value:'',status:s?s.value:'',notes:n?n.value:''}}
+    return d;
+}
+
+function restoreDraft(){
+    const s=localStorage.getItem('checklist_draft');if(!s)return;
+    try{
+        const d=JSON.parse(s);
+        if(d.docDate)document.getElementById('docDate').value=d.docDate;
+        for(let i=1;i<=7;i++){if(d.items[i]){const t=document.querySelector(`select[name="time_${i}"]`);if(t&&d.items[i].time)t.value=d.items[i].time;if(d.items[i].status){const r=document.querySelector(`input[name="status_${i}"][value="${d.items[i].status}"]`);if(r)r.checked=true}const n=document.querySelector(`textarea[name="notes_${i}"]`);if(n&&d.items[i].notes)n.value=d.items[i].notes}}
+        if(d.operator){document.querySelector('input[name="operator_name"]').value=d.operator.name||''}
+        if(d.maintenance){document.querySelector('input[name="maintenance_name"]').value=d.maintenance.name||''}
+        if(d.currentStep&&d.currentStep>1)goToStep(d.currentStep);
+    }catch(e){console.error(e)}
+}
+
+function goToStep(s){
+    document.querySelectorAll('.step-content').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.progress-step').forEach(x=>{x.classList.remove('active','completed');x.textContent=x.dataset.step});
+    document.querySelector(`.step-content[data-step="${s}"]`).classList.add('active');
+    for(let i=1;i<s;i++){const p=document.querySelector(`.progress-step[data-step="${i}"]`);if(p){p.classList.add('completed');p.textContent='✓'}}
+    const c=document.querySelector(`.progress-step[data-step="${s}"]`);if(c)c.classList.add('active');
+    CS=s;
+}
+
+function resetFormToStep1(){
+    document.querySelectorAll('#serviceForm select').forEach(x=>x.selectedIndex=0);
+    document.querySelectorAll('#serviceForm input[type=radio]').forEach(x=>x.checked=false);
+    document.querySelectorAll('#serviceForm textarea').forEach(x=>x.value='');
+    document.querySelectorAll('#serviceForm input[type=text]').forEach(x=>x.value='');
+    document.getElementById('docDate').value='';
+    document.querySelectorAll('.status-group').forEach(x=>x.classList.remove('required-error'));
+    document.querySelectorAll('.progress-step').forEach(x=>{x.classList.remove('active','completed');x.textContent=x.dataset.step});
+    document.querySelector('.progress-step[data-step="1"]').classList.add('active');
+    document.querySelectorAll('.step-content').forEach(x=>x.classList.remove('active'));
+    document.querySelector('.step-content[data-step="1"]').classList.add('active');
+    CS=1;localStorage.removeItem('checklist_draft');window.scrollTo({top:0,behavior:'smooth'});switchTab('form',document.querySelector('.tab-btn'));
+}
+
+function startNewChecklist(){
+    if(confirm('آیا می‌خواهید چک‌لیست جدید شروع کنید؟ تمام داده‌های فعلی پاک خواهند شد و فرم از مرحله 1 شروع می‌شود.')){
+        resetFormToStep1();
+        const i=document.getElementById('autoSaveIndicator');i.textContent='✓ فرم ریست شد';i.style.background='#5DADE2';i.classList.add('show');
+        setTimeout(()=>{i.classList.remove('show');i.textContent='✓ ذخیره شد';i.style.background='#28a745'},2000);
+    }
+}
+
+function nextStep(s){
+    const el=document.querySelector(`.step-content[data-step="${s}"]`);
+    
+    // بررسی اجباری انتخاب وضعیت برای مراحل 1 تا 7
+    if(s>=1 && s<=7){
+        const statusRadios=el.querySelectorAll('input[type=radio][name^="status_"]');
+        const checkedStatus=el.querySelector('input[type=radio][name^="status_"]:checked');
+        const statusGroup=el.querySelector('.status-group');
+        
+        if(statusRadios.length>0 && !checkedStatus){
+            // نمایش خطا با انیمیشن
+            if(statusGroup){
+                statusGroup.classList.add('required-error');
+                setTimeout(()=>statusGroup.classList.remove('required-error'),1500);
+            }
+            alert('⚠️ لطفاً وضعیت (تایید یا عدم تایید) را انتخاب کنید.\nاین فیلد اجباری است و بدون انتخاب آن نمی‌توانید به مرحله بعد بروید.');
+            return;
+        }
+    }
+    
+    // بررسی فیلدهای متنی اجباری (نام مسئولین)
+    const rf=el.querySelectorAll('input[required]');
+    let ok=true;
+    rf.forEach(f=>{if(!f.value.trim()){ok=false;f.style.borderColor='#dc3545';setTimeout(()=>f.style.borderColor='#87CEEB',2000)}});
+    
+    if(!ok){alert('لطفاً فیلدهای اجباری را پر کنید');return}
+    
+    el.classList.remove('active');const p=document.querySelector(`.progress-step[data-step="${s}"]`);
+    if(p){p.classList.remove('active');p.classList.add('completed');p.textContent='✓'}
+    const ns=s+1,nc=document.querySelector(`.step-content[data-step="${ns}"]`);if(nc)nc.classList.add('active');
+    const np=document.querySelector(`.progress-step[data-step="${ns}"]`);if(np)np.classList.add('active');
+    CS=ns;autoSave();window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function prevStep(s){
+    const c=document.querySelector(`.step-content[data-step="${s}"]`);if(c)c.classList.remove('active');
+    const p=document.querySelector(`.progress-step[data-step="${s}"]`);if(p)p.classList.remove('active');
+    const ps=s-1,pc=document.querySelector(`.step-content[data-step="${ps}"]`);if(pc)pc.classList.add('active');
+    const pp=document.querySelector(`.progress-step[data-step="${ps}"]`);if(pp){pp.classList.remove('completed');pp.classList.add('active');pp.textContent=ps}
+    CS=ps;window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function showSignatureSection(){nextStep(7)}
+
+function completeForm(){
+    const sf=document.querySelectorAll('.step-content[data-step="8"] input[required]');let ok=true;
+    sf.forEach(f=>{if(!f.value.trim()){ok=false;f.style.borderColor='#dc3545';setTimeout(()=>f.style.borderColor='#87CEEB',2000)}});
+    if(!ok){alert('لطفاً نام مسئولین را وارد کنید');return}
+    saveToHistory();
+    const s8=document.querySelector('.step-content[data-step="8"]'),s9=document.querySelector('.step-content[data-step="9"]');
+    if(s8)s8.classList.remove('active');if(s9)s9.classList.add('active');
+    localStorage.removeItem('checklist_draft');window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function saveToHistory(){const h=JSON.parse(localStorage.getItem('checklist_history')||'[]');h.unshift({id:Date.now(),createdAt:new Date().toISOString(),data:collectFormData()});localStorage.setItem('checklist_history',JSON.stringify(h))}
+
+function renderHistory(){
+    const h=JSON.parse(localStorage.getItem('checklist_history')||'[]'),c=document.getElementById('historyList');
+    if(h.length===0){c.innerHTML='<div class="empty-history">هنوز هیچ چک‌لیستی ثبت نشده است</div>';return}
+    c.innerHTML=h.map(r=>{const d=r.data.docDate||'بدون تاریخ',o=r.data.operator.name||'-',ac=Object.values(r.data.items).filter(i=>i.status==='تایید').length,rc=Object.values(r.data.items).filter(i=>i.status==='عدم تایید').length;
+    return `<div class="history-item"><div class="history-item-info"><div class="history-item-date">📅 تاریخ: ${d}</div><div class="history-item-details">👤 مسئول: ${o} | ✓ تایید: ${ac} | ✗ عدم تایید: ${rc}</div></div><div class="history-item-actions"><button class="history-btn download" onclick="downloadHistoryRecord(${r.id})">📥 دانلود</button><button class="history-btn delete" onclick="deleteHistoryRecord(${r.id})">🗑 حذف</button></div></div>`}).join('');
+}
+
+function deleteHistoryRecord(id){if(!confirm('آیا از حذف این سابقه اطمینان دارید؟'))return;let h=JSON.parse(localStorage.getItem('checklist_history')||'[]');h=h.filter(r=>r.id!==id);localStorage.setItem('checklist_history',JSON.stringify(h));renderHistory()}
+function clearAllHistory(){if(!confirm('آیا از حذف تمام سوابق اطمینان دارید؟ این عمل قابل بازگشت نیست.'))return;localStorage.removeItem('checklist_history');renderHistory()}
+
+async function downloadHistoryRecord(id){
+    const h=JSON.parse(localStorage.getItem('checklist_history')||'[]'),r=h.find(x=>x.id===id);if(!r)return;
+    fillReportFromData(r.data);
+    const cv=await html2canvas(document.getElementById('officialReport'),{scale:3,useCORS:true,allowTaint:true,backgroundColor:'#ffffff',logging:false,width:794,height:559});
+    cv.toBlob(function(b){const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=`Checklist_${r.data.docDate||r.id}.png`;document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(u)},'image/png');
+}
+
+function renderReports(){
+    const h=JSON.parse(localStorage.getItem('checklist_history')||'[]'),c=document.getElementById('reportsContent');
+    if(h.length===0){c.innerHTML='<div class="no-data-message">هنوز داده‌ای برای نمایش وجود ندارد. ابتدا چند چک‌لیست ثبت کنید.</div>';return}
+    const st={};for(let i=1;i<=7;i++)st[i]={approved:0,rejected:0,total:0};
+    h.forEach(r=>{for(let i=1;i<=7;i++){if(r.data.items[i]){st[i].total++;if(r.data.items[i].status==='تایید')st[i].approved++;else if(r.data.items[i].status==='عدم تایید')st[i].rejected++}}});
+    const tr=h.length,ta=Object.values(st).reduce((s,x)=>s+x.approved,0),tre=Object.values(st).reduce((s,x)=>s+x.rejected,0);
+    c.innerHTML=`<div class="stats-summary"><div class="stat-card"><div class="stat-number">${tr}</div><div class="stat-label">تعداد کل گزارش‌ها</div></div><div class="stat-card"><div class="stat-number" style="color:#28a745">${ta}</div><div class="stat-label">تعداد تایید</div></div><div class="stat-card"><div class="stat-number" style="color:#dc3545">${tre}</div><div class="stat-label">تعداد عدم تایید</div></div></div><div class="chart-container"><div class="chart-title">📊 نمودار مقایسه‌ای وضعیت 7 آیتم سرویس</div><div class="chart-wrapper"><canvas id="mainChart"></canvas></div></div><div class="chart-container"><div class="chart-title">📈 درصد سلامت هر آیتم</div><div class="chart-wrapper"><canvas id="healthChart"></canvas></div></div>`;
+    setTimeout(()=>initCharts(st),100);
+}
+
+function initCharts(st){
+    if(window.mainChartInstance)window.mainChartInstance.destroy();
+    if(window.healthChartInstance)window.healthChartInstance.destroy();
+    const lb=Object.values(SD).map(d=>d.length>20?d.substring(0,20)+'...':d),ad=Object.values(st).map(s=>s.approved),rd=Object.values(st).map(s=>s.rejected);
+    const c1=document.getElementById('mainChart').getContext('2d');
+    window.mainChartInstance=new Chart(c1,{type:'bar',data:{labels:lb,datasets:[{label:'تایید (سالم)',data:ad,backgroundColor:'#28a745',borderColor:'#1e7e34',borderWidth:1},{label:'عدم تایید (مشکل)',data:rd,backgroundColor:'#dc3545',borderColor:'#bd2130',borderWidth:1}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top'}},scales:{y:{beginAtZero:true,ticks:{stepSize:1}}}}});
+    const hd=Object.values(st).map(s=>s.total===0?0:Math.round(s.approved/s.total*100));
+    const c2=document.getElementById('healthChart').getContext('2d');
+    window.healthChartInstance=new Chart(c2,{type:'line',data:{labels:lb,datasets:[{label:'درصد سلامت (%)',data:hd,borderColor:'#5DADE2',backgroundColor:'rgba(93,173,226,0.2)',borderWidth:3,fill:true,tension:0.4,pointBackgroundColor:'#5DADE2',pointRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top'}},scales:{y:{beginAtZero:true,max:100,ticks:{callback:v=>v+'%'}}}}});
+}
+
+function fillReportFromData(d){
+    const dd=d.docDate||'-';document.getElementById('rDocDate').textContent=dd;document.getElementById('rDocNumber').textContent='LI01-'+dd.replace(/\//g,'');document.getElementById('rExecDate').textContent=dd;
+    const tb=document.getElementById('reportTableBody');tb.innerHTML='';
+    for(let i=1;i<=7;i++){const it=d.items[i]||{},tv=it.time||'-',sv=it.status||'',nv=it.notes||'-',ds=SD[i]||'-';
+    let sc='empty',tx='-';if(sv==='تایید'){sc='ok';tx='✓ تایید'}else if(sv==='عدم تایید'){sc='no';tx='✗ عدم تایید'}
+    tb.innerHTML+=`<tr><td class="col-row-num">${i}</td><td class="col-desc">${ds}</td><td class="col-time">${tv}</td><td class="col-status"><span class="status-box ${sc}">${tx}</span></td><td class="col-notes">${nv}</td></tr>`}
+    document.getElementById('rOpName').textContent=d.operator?.name||'-';
+    document.getElementById('rMtName').textContent=d.maintenance?.name||'-';
+}
+
+function fillOfficialReport(){fillReportFromData(collectFormData())}
+
+async function generateAndShareReport(){
+    const sb=document.querySelector('.share-btn'),ot=sb.innerHTML;
+    try{sb.innerHTML='⏳ در حال تولید گزارش...';sb.disabled=true;fillOfficialReport();
+    const cv=await html2canvas(document.getElementById('officialReport'),{scale:3,useCORS:true,allowTaint:true,backgroundColor:'#ffffff',logging:false,width:794,height:559});
+    cv.toBlob(async function(b){if(navigator.share&&navigator.canShare){const f=new File([b],`ServiceChecklist_LI01_${Date.now()}.png`,{type:'image/png'});if(navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'چک‌لیست سرویس روزانه لیفتراک - پویا نوین قطعه جی',text:'گزارش رسمی چک‌لیست سرویس روزانه دستگاه لیفتراک'})}catch(e){console.log(e)}}else downloadReport(b)}else downloadReport(b);sb.innerHTML=ot;sb.disabled=false},'image/png')}
+    catch(e){console.error(e);alert('خطا در تولید گزارش. لطفاً مجدداً تلاش کنید.');sb.innerHTML=ot;sb.disabled=false}
+}
+
+function downloadReport(b){const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=`ServiceChecklist_LI01_${new Date().toISOString().split('T')[0]}.png`;document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(u);alert('✓ گزارش رسمی A5 Landscape با کیفیت بالا دانلود شد.')}
+
+document.addEventListener('DOMContentLoaded',function(){
+    restoreDraft();renderDatepicker();
+    document.querySelectorAll('.auto-save-field').forEach(f=>{f.addEventListener('change',autoSave);f.addEventListener('input',autoSave)});
+    window.addEventListener('beforeunload',function(){localStorage.setItem('checklist_draft',JSON.stringify(collectFormData()))});
+});
+</script>
+</body>
+</html>
